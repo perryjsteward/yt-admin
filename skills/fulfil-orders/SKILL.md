@@ -67,7 +67,7 @@ Read, before anything else:
 | `list_research_checks`, `create_research_checks` | steps 5 and 10: what earlier runs did, rejected and spent; this run's record | yes, the log |
 | `list_prospects`, `list_companies`, `search_companies`, `get_company`, `search_people` | steps 6–7: the catalog's candidates and dedup | no |
 | `list_signals` | step 7: signals already on file for each firm and person | no |
-| Enrichment connectors (Hunter, Apollo, Lemlist, Clay or another) | step 3: is one connected? Steps 7–8: find and verify every person's email (§ An enrichment tool first) | no |
+| Enrichment connectors (Hunter, Apollo, Lemlist, Clay or another) | step 3: is one connected? Steps 7–8: find and check each firm's main contact's email (§ An enrichment tool first) | no |
 | `enrich_person`, `get_enrichment` | steps 7–8: Yellowtail's Lemlist, after any connector, for what is still missing or unverified | no |
 | `find_email`, `verify_email`, `domain_search` | steps 7–8: only with a workspace Hunter key, which the desk has not got yet; they refuse otherwise | no |
 | `create_file`, `update_file`, `search_files`, `read_file_content` | steps 9 and U1: the Google Sheet copy, when Google Drive is connected | yes, the sheet |
@@ -88,8 +88,9 @@ a **Lemlist** connector, **Clay**, or any other connector whose tools find or ve
 One that is listed but not signed in, or refuses its first call, does not count.
 
 - **One or more connected:** say which in the run's report and the desk note's first line for the
-  order ("Enrichment: Hunter"), and use it as research-standard §5 says: every person's email
-  found or verified by the tool, after the contact pass.
+  order ("Enrichment: Hunter"), and use it as research-standard §5 says: one lookup per firm, on its
+  main contact, after the contact pass (one more when that lookup fails). Check the tool's
+  credits first and put what is left in the desk note.
 - **None connected, run by hand:** stop before research and ask, as the first line of the reply:
 
   > **No lead enrichment tool is connected** (Hunter, Apollo, Lemlist, Clay). Order #1001 is paid

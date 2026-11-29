@@ -144,23 +144,27 @@ in this order:
 2. **Each person:** a published address first, then the pattern (high or medium only); the team
    page and their LinkedIn, fetched, for the role (does it cover this sector?), current title,
    LinkedIn URL, X and a direct line if one is published.
-3. **The enrichment tool** (`SKILL.md` § An enrichment tool first), for **every person in the
-   order**, not only what the pass missed: an order is paid for. With the connector's own tools
-   (Hunter: domain search on the firm's domain, email finder by name and domain, email verifier;
-   Apollo: people match; Lemlist or Clay: find and verify), in `research-connectors.md` §2's order,
-   one lookup per person per provider:
-   - **find** the email where the pass found none, and the phone or LinkedIn where they are missing;
-   - **verify** every email the pass found or built, primaries first. `valid` / `deliverable` /
-     `verified` → filed `verified`, naming the tool; `accept_all`, `risky` or `unknown` → stays
-     `unverified` with the verdict in its source; `invalid` → removed, and the next address the
-     tool or the pass gives is tried;
-   - a tool's address that disagrees with the pass's: the tool's, if it verifies; otherwise keep the
-     published one over either.
-   Then Yellowtail's Lemlist (`enrich_person`, when the server has a key) for what is still missing.
-   Yellowtail's own `find_email` / `verify_email` / `domain_search` need a workspace Hunter key and
-   refuse without one; a Hunter **connector** is used directly instead. A provider that runs out of
-   credits mid-order is dropped, named in the report and the desk note, and the rest of the order
-   stays with the next provider or the contact pass.
+3. **The enrichment tool** (`SKILL.md` § An enrichment tool first), **once per firm, on its
+   main contact** (Jack, 29 Nov 2026: the customer writes to the primary first, and a 200-firm
+   order is 200 lookups, not 600). The second and third people keep the pass's addresses.
+   - **Credits first.** At the start of the run, read the tool's remaining credits (Hunter:
+     `Get-Usage`) and put them in the desk note. When they won't cover the firms left, spend
+     them in this order: main contacts with no email or a low guess, then pattern-built, then
+     published.
+   - **Skip** a main contact already `verified` by a check in the last 90 days.
+   - **Find, don't verify a guess.** Hunter: `Email-Finder` with the full name and the firm's
+     mail domain. Never `Email-Verifier` on an address the pass built from a pattern (Hunter's
+     own rule); Email-Finder returns its check with the address.
+   - **valid, score 90+, not Accept all** → filed `verified`, source `hunter, valid <score>`.
+     An address that differs from the pass's replaces it; the old one goes in the profile note.
+   - **Accept all** → stays `unverified`, source `hunter, accept_all <score>`; no more lookups at
+     that firm.
+   - **Nothing found, or invalid** → the next person becomes main contact and gets one lookup;
+     then the contact gate decides.
+   Yellowtail's own `find_email` / `verify_email` / `domain_search` need a workspace Hunter key
+   and refuse without one; a Hunter **connector** is used directly instead. A tool that runs out
+   of credits mid-order is dropped, named in the report and the desk note, and the rest of the
+   order stays with the contact pass.
 
 Every value filed carries its source; everything the pass finds is `unverified`, and only a
 deliverable check makes an email `verified`.

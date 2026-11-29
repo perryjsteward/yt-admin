@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 (29 Nov 2026)
+
+- **`/fulfil-orders` spends the enrichment tool on main contacts only** (Jack, 29 Nov 2026).
+  One lookup per firm (Hunter's Email-Finder), one more when it fails, credits checked at the
+  start of each run; second and third people keep the contact pass's addresses. No
+  Email-Verifier on pattern-built addresses (Hunter's rule). About 200–230 lookups an order
+  instead of 400–600.
+
 ## 0.8.0 (29 Nov 2026)
 
 - **`/fulfil-orders` uses a lead enrichment tool** (Perry, 29 Nov 2026: "this is paid for, so we

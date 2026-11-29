@@ -55,9 +55,9 @@ say in the run's report that the model could not be chosen, since the order will
   contact, imprint and press pages, read once for every person there. A `"@<domain>"` search only
   for a new firm whose own pages show no named address, inside the 200-search cap; when the cap is
   near, skip it and the email is `not found`. The enrichment tool (`SKILL.md` §
-  An enrichment tool first) is billed in its own credits, not here: it is used for every person in
-  the order (research-standard §5), primaries first, so that if credits run out the people the
-  customer writes to first are the ones checked.
+  An enrichment tool first) is billed in its own credits, not here: it is used once per firm, on the
+  main contact (research-standard §5): about 200–230 lookups for an order of 200, one more for
+  each main contact whose lookup fails. Check the credits before the order, not mid-run.
 - **Small subagents, short answers.** A researcher takes five firms, a verifier ten dossiers, so no
   Haiku prompt passes 100K tokens. Each writes its dossiers to files and returns one line per firm
   (`PASS · Northwind Climate · 18/20 · 3 people · signals 1 reused 1 new`), never page text.
