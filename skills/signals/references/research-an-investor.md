@@ -37,7 +37,9 @@ options and tag names change. This is how to map evidence onto them.
 | `linkedinUrl` | LinkedIn company page | the company page, never a person's. Always searched (`"<firm>" site:linkedin.com/company`, the site's footer link) |
 | `hqCountry` | site footer, about page, LinkedIn | ISO code. Where the firm is based, not where it invests |
 | `description` | the firm's own words, rewritten | 1–2 plain factual sentences: who they back, at what stage, where. **Public** — no adjectives they didn't earn, nothing from the intel that was said in confidence |
-| X handle (no field) | linked from the site's header or footer | on the card and in the profile note only |
+| X / Twitter | linked from the site's header or footer | `attributes.twitter_url`, the full `https://x.com/<handle>` URL. A search hit only if the profile links the firm's site |
+| Office phone | contact page, imprint / Impressum, footer, LinkedIn company page | `attributes.phone`, international format. The firm's line, never a person's |
+| General email | the firm's own pages (`pitch@`, `deals@`, `hello@`, `info@`) | `attributes.general_email`; prefer the inbox the firm tells founders to use. The page goes in the profile note |
 
 ### Firm — tags
 
@@ -131,29 +133,25 @@ the card becomes a question, or the row goes under "Not filed".
 
 ### Contact search
 
-Required for every person on a card (`${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` §5). Write down where you looked: that list is the
-card's `not found — searched: …`.
+Required for every firm and person on a card, and a gate: nothing new is filed until it has run
+(`${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` §5). The method is the **contact pass**,
+`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`: collect the firm's evidence once (its own
+pages, the domain's published addresses, its LinkedIn and X), then fill each field in order.
 
-1. **LinkedIn**, always: web search `"<full name>" "<firm>" site:linkedin.com/in`, the team page's
-   LinkedIn links, the person's own site. Take a profile only when firm, title and city match. A
-   person with no LinkedIn line is an unfinished card.
-2. **Work email**, stopping at the first that gives one:
-   1. the firm's team or contact page, a press release naming them as contact, or an address the
-      person publishes themselves;
-   2. an enrichment connector, if connected: Hunter (domain + name → find, then verify), Apollo or
-      Clay. Reported **deliverable / valid** → may be filed `verified`, naming the tool;
-      otherwise `unverified`;
-   3. **pattern inference**, only when at least one real, published address at the firm's own domain
-      shows the pattern (`sarah@kiln.vc` on kiln.vc/team → `james@kiln.vc`). Filed `unverified`;
-      the card and profile note say `pattern from sarah@kiln.vc (kiln.vc/team)`. No published
-      address, or two that disagree → no email.
-3. **X / Twitter**: linked from their site, the team page or LinkedIn.
-4. **Work phone**: the firm's contact page, a work number they publish, enrichment.
-5. **Location**: LinkedIn, the team page.
+- **Firm:** name, website, X / Twitter, LinkedIn company page, office phone, general email.
+- **Person:** name, work email, work phone, LinkedIn, X / Twitter (and location on the way).
 
-From the user's own input (an email signature, a card they pasted) → `verified`. Every value filed
-carries one line in the person's `sources` saying where it came from. Never a personal address
-(gmail.com, outlook.com…; the server refuses a personal-mailbox email) or a personal number.
+For email, stop at the first that gives one: Hunter or another enrichment connector where one is
+available (find, then verify; a deliverable verdict may be `verified`, naming the tool); an address
+the person publishes or the firm's pages give for them; then the firm's **pattern**, only from real
+published addresses at its own domain (`sarah@kiln.vc` on kiln.vc/team → `james@kiln.vc`), filed
+`unverified` with `pattern {first}@ from sarah@kiln.vc (kiln.vc/team), medium`. No published
+address, or two that disagree → no email.
+
+Write down where you looked: that list is the card's `not found — searched: …`. From the user's own
+input (an email signature, a card they pasted) → `verified`. Every value filed carries one line in
+the person's `sources` (a firm's in the profile note). Never a personal address (gmail.com,
+outlook.com…; the server refuses a personal-mailbox email) or a personal number.
 
 ## Provenance: the profile note
 
@@ -164,13 +162,15 @@ listing where each field came from. It is how a later reviewer checks a value wi
 Profile researched 7 Oct 2026 for <card 1: Quarry Lane Fund II signal | import of "climate-vcs.csv">.
 
 - Website, HQ, description, stages, leads rounds: https://quarrylane.vc/about
+- X https://x.com/quarrylanevc (site footer) · Phone +43 1 234 5678 (https://quarrylane.vc/impressum)
+  · General email pitch@quarrylane.vc (https://quarrylane.vc/contact)
 - Fund size (Fund II, €80m ≈ $87m → $50M to $200M): https://quarrylane.vc/news/fund-ii
 - Industries, notable investments: https://quarrylane.vc/portfolio
 - Investor type: https://www.linkedin.com/company/quarry-lane-ventures
 - Not found: climate investments, parent company, software only.
 - Elena Varga — General Partner (team page), Vienna (LinkedIn): https://www.linkedin.com/in/…
   Email elena@quarrylane.vc (unverified): listed on https://quarrylane.vc/team
-  X @elenavarga: linked from her LinkedIn · Phone: not found (searched quarrylane.vc/contact, Hunter)
+  X @elenavarga: linked from her LinkedIn · Phone: not found (searched quarrylane.vc/contact, press)
 - Tomas Novak — Principal (team page), Prague (LinkedIn): https://www.linkedin.com/in/…
   Email tomas@quarrylane.vc (unverified): pattern first@, from elena@quarrylane.vc on
   https://quarrylane.vc/team · X: not found (site, LinkedIn) · Phone: not found

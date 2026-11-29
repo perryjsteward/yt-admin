@@ -26,8 +26,10 @@ already have marked), and refreshes **Summary**.
 Keep the columns in this order: the reviewer's columns first, so marking is quick.
 
 **Summary** — the order (number, customer, project, due), the investor profile (research-standard
-§1), firms ready / approved / dropped / held, the spend so far against its caps (budget.md), and the
-three lines that tell a reviewer how to mark the sheet (below).
+§1), firms ready / approved / dropped / held, the spend so far against its caps (budget.md), the
+**contact coverage** (primary contacts with an email: 212/212; people's emails 540/612 — 140
+published, 392 pattern, 8 verified; phones, LinkedIn and X likewise; firms' X, phone and general
+email), and the three lines that tell a reviewer how to mark the sheet (below).
 
 **Firms** — one row per firm that passed verification:
 
@@ -37,7 +39,8 @@ three lines that tell a reviewer how to mark the sheet (below).
 | Reviewer note | anything they want to say; a `drop` needs a reason here |
 | Rank, Score | from the scorecard (research-standard §3), score out of 20 |
 | Firm, Source | name; `catalog` (with a link to `/investors/<companyId>`) or `new` |
-| Website, LinkedIn, X, General email, Phone, HQ | the firm's details, each as filed |
+| Website, X, LinkedIn, Phone, General email, HQ | the firm's details, each as filed, or `not found — searched: …` |
+| Email pattern | the firm's pattern and confidence (`{first}@, high`), or `none` |
 | Type, Stages, Sectors, Geography | tag names |
 | Cheque, Leads rounds, Fund size | the bucketed fields |
 | Latest activity | date, what, URL |
@@ -50,8 +53,9 @@ three lines that tell a reviewer how to mark the sheet (below).
 | Key | `companyId`, or `new:<domain>`: never edited, it is how `--upload` finds the row |
 
 **People** — one row per person proposed: Decision (`approve` / `drop`; empty means approve with
-their firm), Firm, Name, Role, Primary (`yes` for the firm's primary), LinkedIn, Email, Email status
-(`verified: Hunter, deliverable` or `unverified: <source>`), X, Phone, Location, Sources, Key
+their firm), Firm, Name, Role, Primary (`yes` for the firm's primary), Email, Email status
+(`unverified: listed on <url>`, `unverified: pattern {first}@ from … , high`, or `verified: <tool>,
+deliverable`), Phone, LinkedIn, X, Location, Sources, Key
 (`personId` or `new:<firm domain>:<name>`).
 
 **Signals** — one row per signal to file (reused ones are only named on Firms): Decision, Firm,

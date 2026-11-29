@@ -41,17 +41,21 @@ say in the run's report that the model could not be chosen, since the order will
   for what the catalog cannot supply, best-ranked first. An order that needs more than 80 new firms
   is a sign the catalog is thin in that sector: say so in the desk note, so `/prospecting` covers it.
 - **The light path for complete catalog firms.** A catalog firm with its website and LinkedIn, two or
-  more people with a `verified` email, and a published signal from the last six months skips
-  research: its dossier is built from Yellowtail (`get_company`, `list_signals`), and the verifier
+  more people with a sourced email (`verified`, or `unverified` with its source), and a published
+  signal from the last six months skips research (an empty X, phone or general email costs it one
+  fetch of the firm's contact page, nothing more): its dossier is built from Yellowtail (`get_company`, `list_signals`), and the verifier
   opens only its newest dated activity and each person's current title. No search.
 - **Search once for many.** Pool searches each name many firms at once: a sector's deal round-up for
   the quarter, comparable startups' rounds, a fund-close list. Never a search for a URL Yellowtail
   already has.
 - **Fetch, don't search, when the URL is known.** The firm's site, team, portfolio and news pages,
   and LinkedIn, are fetched directly.
-- **Contacts from tools, not pages.** For people, `domain_search`, `find_email`, `verify_email` and
-  `enrich_person` before reading pages: they answer in a few hundred tokens what a team page takes
-  thousands for.
+- **Contacts by the contact pass, once per firm.** Without Hunter (the desk has no key yet,
+  Perry, 29 Nov 2026) the firm's evidence comes from fetches the dossier makes anyway: team,
+  contact, imprint and press pages, read once for every person there. A `"@<domain>"` search only
+  for a new firm whose own pages show no named address, inside the 200-search cap; when the cap is
+  near, skip it and the email is `not found`. `enrich_person` (Lemlist) is for primaries the pass
+  could not give an email, before a firm is rejected for having no reachable contact.
 - **Small subagents, short answers.** A researcher takes five firms, a verifier ten dossiers, so no
   Haiku prompt passes 100K tokens. Each writes its dossiers to files and returns one line per firm
   (`PASS · Northwind Climate · 18/20 · 3 people · signals 1 reused 1 new`), never page text.

@@ -21,7 +21,7 @@ connector's tools are named by its server and the client may prefix them (`mcp__
 | **Apollo** | a server or tools named Apollo; people match / enrich, organisation enrich | work email (with its status), LinkedIn, phone, title, firm's website and LinkedIn page |
 | **Lemlist** (connector) | a server or tools named Lemlist; find or verify email, enrich lead | work email (found, verified), phone, LinkedIn |
 | **Clay** | a server named Clay; enrich person or company | email, phone, LinkedIn, firm details, depending on the table |
-| **Hunter** | a server named Hunter; email finder, verifier, domain search | work email and its deliverability; the firm's email pattern |
+| **Hunter** | a server named Hunter; email finder, verifier, domain search | work email and its deliverability; the firm's email pattern. Not in the desk's stack yet: until it is, the contact pass does its job by hand |
 | **Other enrichment** | any connector whose tools find or verify a person's work email or phone | what its tool descriptions say |
 | **Apify** | a server named Apify; actor search, actor details, call an actor, get its output (on Apify's own server: `search-actors`, `fetch-actor-details`, `call-actor`, `get-actor-output`) | public posts, profiles, pages and search results, through actors (§3) |
 | **Yellowtail's Lemlist** | `enrich_person`, `get_enrichment` on the Yellowtail Admin connector (the server's `LEMLIST_API_KEY`) | email (found, verified), phone, LinkedIn |
@@ -38,12 +38,15 @@ For a scheduled run the connectors must be connected **in the client that runs t
 
 **Order, per field, stopping at the first good source:**
 
-1. **The public web**, always, house rules §5's way: the firm's site and team page, LinkedIn and X
-   found by search, press, the person's own site. It costs nothing.
+1. **The contact pass** (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`), always: the
+   firm's own pages, the domain's published addresses and its email pattern, LinkedIn and X found by
+   search. It costs nothing, and it is the gate (house rules §5): nothing new is filed without it.
 2. **Connected enrichment connectors**, for the fields the web did not give, in this order: Apollo,
    Lemlist (connector), Clay, Hunter, any other. Move to the next provider only for fields the
    previous one did not return.
-3. **Yellowtail's Lemlist** (`enrich_person`), last, for what is still missing. When a Lemlist
+3. **Yellowtail's Lemlist** (`enrich_person`), last, for what is still missing. Yellowtail's own
+   Hunter tools (`find_email`, `verify_email`, `domain_search`) need a workspace Hunter key; the desk
+   has none today (Perry, 29 Nov 2026), so they refuse and the contact pass stands alone. When a Lemlist
    connector is also connected, use one or the other for a person, never both.
 
 **How to call them.** Match on the strongest keys you hold: LinkedIn URL first, then full name plus

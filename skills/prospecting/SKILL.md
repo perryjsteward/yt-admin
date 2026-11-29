@@ -17,7 +17,8 @@ stage or region: the managed service may focus on a few sectors, the catalog doe
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first (§2 on unattended runs, §4, §5 and §12),
 then `${CLAUDE_PLUGIN_ROOT}/skills/signals/references/research-an-investor.md`, which is how a firm and its people are
-researched and what a complete card holds.
+researched and what a complete card holds, and `${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`,
+the contact pass every firm and person must clear before it is filed.
 
 ## Arguments
 
@@ -63,16 +64,21 @@ researched and what a complete card holds.
    - are **not in Yellowtail**: `search_companies` by name and by website domain finds no match
      with `name_similar` 0.8 or more, in any catalog (a match under `elsewhere` counts as found);
    - are active: a deal, fund or public statement in the last 18 months.
-   For each, a complete firm card (research-an-investor.md): website, LinkedIn page, X handle,
-   description in the firm's own words, HQ, every applicable tag kind with existing tags, cheque
-   size and stages where stated, and **one to three people** most likely to take these founders'
-   rounds (partners in the sector), each with the five contact fields searched (house rules §5),
-   `unverified` with a source, or `not found — searched: …`.
+   For each, a complete firm card (research-an-investor.md): description in the firm's own words,
+   HQ, every applicable tag kind with existing tags, cheque size and stages where stated, and **one
+   to three people** most likely to take these founders' rounds (partners in the sector). Then the
+   **contact pass** (contact-research.md) on all of them: the firm's website, X, LinkedIn page,
+   office phone and general email, and each person's work email, work phone, LinkedIn and X, each
+   `unverified` with a source or `not found — searched: …`. Subagents run it too, and return the
+   firm's collected addresses and pattern with the card.
 6. **Pick and de-duplicate.** Across groups, the same firm once. Rank by fit to the most projects in
    the batch, then by recent activity. Make sure **every project in the batch gets at least one new
    firm that fits it**: a project still without one after the first pass gets its own short search.
    Stop at `--max-firms`.
-7. **Dry-run each firm** with `file_investor`: `dryRun: true`, `workspaceId` the workspace of the
+7. **The contact gate.** A firm whose card has a contact field in neither state (house rules §5)
+   goes back for its pass; one that still cannot finish it is not filed this run and is named in the
+   report. Then **dry-run each firm** with `file_investor` (`attributes` carrying `twitter_url`,
+   `phone`, `general_email`): `dryRun: true`, `workspaceId` the workspace of the
    project it best fits (recorded as who it was filed for), no `scope` (the global catalog). Drop a
    firm whose dry run finds duplicates; a firm with `tagGaps` either gets the gap filled from its own
    evidence or the kind is shown as not stated. A missing tag is never created unattended: the firm
@@ -124,6 +130,7 @@ Display: inline — one Yellowtail widget in the chat (`${CLAUDE_PLUGIN_ROOT}/re
 ...
 
 Every project got a new firm: Acme 4 · Heatloop 3 · Ledgerly 2 · Pollen 1 · Northbound 1
+Contacts: emails 19/24 (5 published, 14 pattern) · phones 3/24 · LinkedIn 24/24 · X 10/24 · firms: X 8/11, phone 9/11, general email 10/11
 Skipped (already in Yellowtail): Quarry Lane, Saltmarsh Partners
 Tags to ask for: industry · "Grid-scale storage" (parent: Energy) — Kiln Climate
 Next in the queue tomorrow: Fernway, Juniper, …

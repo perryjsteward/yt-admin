@@ -1,26 +1,30 @@
 ---
 name: lead-enrichment
-description: Yellowtail Admin — the desk only (platform admins). The daily enrichment run over the global investor catalog - takes the next 25 firms (missing a website or LinkedIn page) and 25 people (missing an email, LinkedIn, phone or X, emptiest first, then those whose details are still unverified) from the research queue, finds what is public on the web for free first, then uses whatever enrichment connectors the client has (Apollo, Lemlist, Clay, Hunter or another) and Yellowtail's own Lemlist key only for what the web did not give, and fills the empty fields (and corrects stale unverified ones) with their sources. Records every firm and person it checked so tomorrow takes the next batch. Built to run unattended on a schedule (--unattended) as well as by hand with cards. Use when someone says "enrich the catalog", "fill in missing emails", "lead enrichment", "find LinkedIns for these people", or from the scheduled task.
+description: Yellowtail Admin — the desk only (platform admins). The daily enrichment run over the global investor catalog - takes the next 25 firms and 25 people from the research queue (people emptiest first, then those whose details are still unverified), runs the contact pass first (our by-hand version of Hunter: the firm's published addresses and email pattern, every public channel, all filed unverified with sources), then whatever enrichment connectors the client has and Yellowtail's Lemlist only for what is left, and fills each firm's website, X, LinkedIn, office phone and general email and each person's email, phone, LinkedIn and X (correcting stale unverified ones). Records every firm and person it checked so tomorrow takes the next batch. Runs unattended on a schedule (--unattended) or by hand with cards. Use when someone says "enrich the catalog", "fill in missing emails", "lead enrichment", "find LinkedIns for these people", or from the scheduled task.
 argument-hint: "[--unattended] [--limit N] [--web-only] [--enrich-max N]"
 ---
 
 # /lead-enrichment
 
 A firm with no website and a partner with no email are a dead end for a founder. Every day this
-takes the emptiest firms and people in the global investor catalog and fills in what is public:
-a firm's **website** and **LinkedIn page**; a person's **LinkedIn**, **work email**, **work phone**
-and **X**, and their location while you are there. It works the queue in order: people with
+takes the emptiest firms and people in the global investor catalog and fills in what is public,
+in this order: a firm's **website**, **X**, **LinkedIn page**, **office phone** and **general
+email**; a person's **work email**, **work phone**, **LinkedIn** and **X**, and their location while
+you are there. It works the queue in order: people with
 nothing at all first, then people missing some fields, then people whose details are all there but
 still **unverified**, to check they are still right.
 
-Free first. The public web (the firm's site and team page, LinkedIn and X found by search, press,
-the person's own site) is always searched first. Then, for what the web did not give, the
+Free first. The **contact pass** (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`: the
+firm's own pages, the domain's published addresses and its email pattern, LinkedIn and X found by
+search) always runs first. We have no Hunter yet, so it is the main source, and everything it finds
+is `unverified` until a verifier is added. Then, for what the web did not give, the
 **enrichment connectors** this client has connected (Apollo, a Lemlist connector, Clay, Hunter or
 any other), and last **Yellowtail's Lemlist** (`enrich_person`, the server's key), because every
 lookup spends credits.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first: §5 is the whole rulebook for contact
-details (where to search, pattern inference, verified vs unverified, work details only, sources).
+details (where to search, pattern inference, verified vs unverified, work details only, sources),
+and `${CLAUDE_PLUGIN_ROOT}/references/contact-research.md` is the method.
 Then `${CLAUDE_PLUGIN_ROOT}/references/research-connectors.md` §1–§2: how to find which enrichment
 connectors are connected, their order, and what each result is worth.
 
@@ -42,7 +46,7 @@ connectors are connected, their order, and what each result is worth.
 | `whoami` | `isPlatformAdmin` and a write key: stop otherwise | yes |
 | `list_research_queue` | `{ kind: "enrichment" }`: the next firms and people, with what each is missing and which values are unverified | yes |
 | `get_company`, `get_person` | What is on file, and its sources | yes |
-| `update_company` | A firm's `websiteUrl`, `linkedinUrl` (empty fields only) | yes |
+| `update_company` | A firm's `websiteUrl`, `linkedinUrl`, and `attributes` `twitter_url`, `phone`, `general_email` (empty fields only; `attributes` merges) | yes |
 | `update_person` | A person's fields, each with its status and `sources` line | yes |
 | Enrichment connectors | Apollo, Lemlist, Clay, Hunter or another the client has connected: what the web did not give (`research-connectors.md` §2) | optional |
 | `enrich_person`, `get_enrichment` | Yellowtail's Lemlist, last: what is still missing. Says so and stops being offered if the server has no key | optional |
@@ -58,18 +62,22 @@ connectors are connected, their order, and what each result is worth.
    to enrich" and stop.
 3. **Firms first** (a person's search needs the firm's domain). For each, the firm's own website
    (search its name with "venture capital" / "fund" and match on the people and portfolio you know),
-   then its LinkedIn company page (`site:linkedin.com/company`, matched on name, site link and HQ).
-   A value goes on only when it is clearly this firm. Note an X handle for the report (a firm has no
-   X field).
+   then the contact pass's firm evidence (contact-research.md §3): its pages fetched once (home,
+   team, contact, imprint, privacy, press), `"@<domain>"` searched, its LinkedIn company page and X.
+   Fill every empty firm field, whatever the queue listed as missing: `twitter_url`, `linkedinUrl`,
+   `phone` (international format) and `general_email` (the inbox founders are told to use). A value
+   goes on only when it is clearly this firm. Keep the addresses you collected: they are the
+   evidence for its people's emails.
 4. **People.** For each, search every field in `missing` the house rules §5 way, in its order, and
    stop a field at the first good source:
    - **LinkedIn**: `"<full name>" "<firm>" site:linkedin.com/in`, the team page's links; match firm,
      title and city. It is the dedup key, so be sure.
-   - **Work email**: an address they publish, or the firm's site naming them; then **pattern
-     inference** only from a real published address at the firm's own domain. Never a role inbox,
-     never a personal mailbox, never a "usual" format.
-   - **Phone**: a work line they or the firm publish (the firm's office line is the firm's, not
-     theirs, unless the page gives it as theirs).
+   - **Work email**: an address they publish, or the firm's pages naming them; then the firm's
+     **pattern** (contact-research.md §4: high or medium confidence, built from real published
+     addresses at the firm's own domain, the mail domain checked for an MX record when you have a
+     shell). Never a role inbox, never a personal mailbox, never a "usual" format.
+   - **Phone**: a work line published as theirs (the firm's office line is the firm's
+     `attributes.phone`, never theirs).
    - **X**: linked from their site, the team page or their LinkedIn; a search hit only if the
      profile names the firm or their role.
    For each field in `unverified`: check the value still holds (the profile still shows them at
@@ -135,12 +143,14 @@ Display: inline — one Yellowtail widget in the chat (`${CLAUDE_PLUGIN_ROOT}/re
 **Lead enrichment** · 4 Nov 2026 · 25 firms · 25 people · 41 fields filled · 14 paid lookups
 Connected: Apollo (11 lookups), Yellowtail Lemlist (3) · not connected: Clay, Hunter
 
-Firms: 18 of 25 got something — Kiln Climate: website kiln.vc, LinkedIn /company/kiln-climate …
+Contacts: emails 19/25 (6 published, 13 pattern) · phones 4/25 · LinkedIn 24/25 · X 11/25 · firms: X 14/25, phone 17/25, general email 20/25
+Firms: 18 of 25 got something — Kiln Climate: website kiln.vc, X x.com/kilnclimate, LinkedIn /company/kiln-climate, phone +44 20 7946 0000, pitch@kiln.vc …
 People: 21 of 25 got something
 - Sarah Lee, Northwind Capital: email sarah@northwind.vc (unverified; listed on northwind.vc/team),
   LinkedIn /in/sarahlee (unverified; linked from northwind.vc/team), phone not found — searched:
   northwind.vc/contact, Apollo, Lemlist
 - Tom Okafor, Helios Ventures: email tom@helios.vc (verified; apollo, verified)
+- Ana Ruiz, Fernway Capital: email ana.ruiz@fernway.vc (unverified; pattern {first}.{last}@ from 3 addresses on fernway.vc/team, high)
 - James Rowe, Kiln Climate: email james@kiln.vc → still on kiln.vc/team (checked)
 Moved firm (for /signals intake): Priya Raman — now at Saltmarsh Partners (LinkedIn)
 Nothing found (back in 30 days): 4 firms, 4 people

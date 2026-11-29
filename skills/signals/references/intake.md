@@ -127,9 +127,11 @@ Do not research or propose writes against a guess.
 For every firm or person that resolved as **new** — and, in Job B, existing firms the user asked to
 enrich — research them on the web per `research-an-investor.md`: fill every field a source
 supports, leave the rest empty, and record where each value came from for the profile note. Every
-person on a card — new, or existing with gaps — gets the **contact search** (that file, § Contact
-search): LinkedIn, work email, X, work phone and location, each found with its source and status or
-`not found — searched: <where>`.
+firm and person on a card — new, or existing with gaps — gets the **contact pass**
+(`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`), and a card is not shown until it is done:
+the firm's website, X, LinkedIn page, office phone and general email; each person's work email, work
+phone, LinkedIn, X and location; each found with its source and status or `not found — searched:
+<where>`.
 
 Research often finds the firm *is* in Yellowtail under another name or domain. Re-search with what you
 found before treating it as new.
@@ -228,8 +230,9 @@ Short, in this order:
 - **Never invent** ids, tags, names, titles, URLs, dates or values. Unknown stays empty — and a
   researched field without a source is unknown.
 - **Contact details are a required search, and carry a status** (`${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` §5). Every person on a
-  card shows LinkedIn, work email, X, work phone and location, each with its source, or `not found —
-  searched: <where>`. Email in order: the firm's site or the person's own published address → an
+  card shows work email, work phone, LinkedIn, X and location (and every new firm its website, X,
+  LinkedIn, office phone and general email), each with its source, or `not found — searched:
+  <where>`; the contact pass is the method and a gate (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`). Email in order: the firm's site or the person's own published address → an
   enrichment connector if connected (Hunter / Apollo / Clay: find, then verify) → a pattern, only
   when a real published address at that firm's domain shows it, with that address named on the card
   and in the profile note. Researched values are filed `unverified` (`emailStatus`, `phoneStatus`,

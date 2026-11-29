@@ -22,13 +22,17 @@ Comparable: Kelvin Labs (industrial heat recovery), seed 2026 — source
 "Northwind Climate" layoffs | stopped investing | fund wind down — nothing (searched 15 Nov 2026)
 ## Firm
 website https://northwind.vc · LinkedIn https://linkedin.com/company/northwind-climate
-X https://x.com/northwindvc (linked from site footer) · email hello@northwind.vc (northwind.vc/contact)
+X https://x.com/northwindvc (linked from site footer) · general email hello@northwind.vc (northwind.vc/contact)
 phone +44 20 7946 0000 (northwind.vc/contact) · HQ GB · fund Fund II £120M (2025, source)
 tags: Early-stage VC · Seed, Series A · Climate Tech · Energy › Industrial decarbonisation · UK, Nordics
 ## People
 1. Anna Weiss — Partner, leads industrial (primary)
-   LinkedIn … (current title checked 15 Nov) · Email anna@northwind.vc (verified: Hunter, deliverable)
-   X @annaweiss (her LinkedIn) · Phone not found — searched: site, Lemlist · Location London, GB
+   Email anna@northwind.vc (unverified; pattern {first}@ from ben@, mia@northwind.vc on
+   northwind.vc/team, high; MX ok) · Phone not found — searched: site, imprint, press
+   LinkedIn … (current title checked 15 Nov) · X @annaweiss (her LinkedIn) · Location London, GB
+## Firm evidence (contact pass)
+domain northwind.vc (MX: aspmx.l.google.com) · addresses: ben@northwind.vc (northwind.vc/team),
+mia@northwind.vc (northwind.vc/team), hello@northwind.vc (role, northwind.vc/contact) · pattern {first}@, high
 2. …
 ## Signals
 Firm:   on file 4 Sep 2026 "Closed Fund II at £120M" (signal <id>) — reused
@@ -53,8 +57,12 @@ profile and the dossiers, never the researcher's reasoning, and this brief:
 > says what the dossier claims, with the date; open the firm's own portfolio, news or LinkedIn page
 > for its newest investment and compare; look there for evidence against the fit (stopped investing,
 > pivoted, partner left, fund wound down); confirm each person's current title on LinkedIn or the firm's team page today; check
-> each email with `verify_email` (or `enrich_person` with `verifyEmail`) unless it already shows a
-> deliverable check from today; and read the note as the founder will: is every fact in it in the
+> every contact field is a value with its source or `not found — searched: …`; check each email
+> from its evidence (a published address is still on its page; a pattern address comes out the same
+> when you rebuild it from the dossier's firm evidence, at high or medium confidence, and the
+> addresses it rests on are real and named people's, not role inboxes); where `verify_email` or
+> `enrich_person` with `verifyEmail` answers (it needs a key), run it unless the email already shows
+> a deliverable check from today; confirm the primary contact has a work email; and read the note as the founder will: is every fact in it in the
 > dossier, sourced and current? Return, per firm, PASS, FIX (with the exact corrections and their
 > sources) or FAIL (with the reason). Do not soften a FAIL. Write nothing to Yellowtail. Fetch pages
 > directly; do not web search (searches are the order's scarcest budget).
@@ -69,7 +77,8 @@ The verifier's answer is written into the dossier's last section:
 Fit: PASS (thesis page and Kelvin deal confirmed)
 Live: PASS (Kelvin 12 Jun 2026 confirmed; also co-led Thermon pre-seed, 3 Sep 2026)
 Contacts: FIX — Ben Ortiz left in August (LinkedIn: now at Pale Blue); replaced by Mia Clarke,
-          Principal (northwind.vc/team), email mia@northwind.vc (verified: Hunter, deliverable)
+          Principal (northwind.vc/team), email mia@northwind.vc (unverified; listed on
+          northwind.vc/team). Pattern still {first}@ from mia@ and anna@'s published addresses.
 Note: PASS
 Result: PASS after fix
 ```

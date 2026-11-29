@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 (29 Nov 2026)
+
+- **The contact pass is a gate** (Perry, 29 Nov 2026). New shared reference
+  `references/contact-research.md`: our by-hand version of what Hunter does, since we have no Hunter
+  yet. Collect the firm's published addresses once (its own pages, imprint, press, `"@domain"`),
+  learn its email pattern with a confidence (high, medium, none), build each person's address from
+  it, and fill every public channel, all filed `unverified` with a source until a verifier is added.
+  House rules §5 now makes it a gate: no new firm or person is filed (by card, unattended, from an
+  order sheet or auto-filed) until every field is a value with its source or `not found — searched:
+  …`, in this order: a firm's name, website, X (`attributes.twitter_url`), LinkedIn page, office
+  phone (`attributes.phone`) and general email (`attributes.general_email`); a person's name, work
+  email, work phone, LinkedIn and X. A firm's office line is never a person's phone.
+- `/fulfil-orders`: every firm and person in an order goes through the contact pass, and a firm
+  whose primary contact has no work email (after the firm's other people and Lemlist) is rejected as
+  `no reachable contact`; the upload's final pass removes any that slip through. Verifiers rebuild
+  pattern addresses from the dossier's evidence; the sheet gains an Email pattern column and a
+  contact-coverage line on Summary. Yellowtail's Hunter tools are skipped (the desk has no key).
+- `/prospecting`, `/signals intake`: the contact gate before any dry run; firms file their X, phone
+  and general email.
+- `/lead-enrichment`: fills a firm's X, office phone and general email whenever it works on the
+  firm, and uses the pattern method for people's emails. (The app's queue still picks firms only for
+  a missing website or LinkedIn.)
+
 ## 0.6.0 (15 Nov 2026)
 
 - **Orders go through a review spreadsheet before Yellowtail** (Perry, 15 Nov 2026: "so a human can

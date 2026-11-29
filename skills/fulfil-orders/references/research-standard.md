@@ -74,7 +74,7 @@ four gates and scores 12 or more of 20.
 | **Thesis fit** | backed a comparable startup (§1) | sector named on its thesis page | adjacent only |
 | **Recency** | invested in the sector in the last 6 months | in the last 12 | older |
 | **Cheque & role** | its cheque fits the raise and it leads (when no lead) / follows (when led) | cheque fits | unknown |
-| **Reachability** | a partner who covers this sector, with a verified work email | a named partner with an unverified email | nobody named |
+| **Reachability** | a partner who covers this sector, with a verified or published work email, or a high-confidence pattern | a named partner with a medium-confidence pattern email | nobody named, or no email |
 | **Signal** | a dated signal in the last 6 months about this sector or stage | about investing generally | none |
 
 The buyer's `investorTypes` and `geographies` decide order of preference, not a gate, unless
@@ -103,10 +103,15 @@ trying to prove the dossier wrong.
    against ("<firm> not investing", "<firm> pivot", "<firm> stopped").
 2. **Live.** The newest dated activity, opened and dated by the verifier. A firm's portfolio page
    with no dates is not evidence of when.
-3. **Contacts.** For each person: still at the firm (current LinkedIn title or the firm's team
-   page today), their role covers this sector or stage, and the email checked (`verify_email`, or
-   `enrich_person` with `verifyEmail`). An email that verifies as `invalid` is removed; one that is
-   `accept_all` or `unknown` stays `unverified`.
+3. **Contacts.** The firm's six fields and each person's five are all in one of the gate's two
+   states (house rules §5). For each person: still at the firm (current LinkedIn title or the
+   firm's team page today), their role covers this sector or stage, and the email re-checked from
+   its evidence: a published address is still on its page; a pattern address is rebuilt from the
+   dossier's collected addresses (contact-research.md §4) and comes out the same, at high or medium
+   confidence, on a domain with a mail server. Where a verifier is available (`verify_email` with a
+   key, `enrich_person` with `verifyEmail`), it runs too: `invalid` is removed; `accept_all` or
+   `unknown` stays `unverified`. And the **primary contact has a work email** (§5, The contact
+   gate).
 
 A check that fails is fixed (a better partner, a corrected date) or the firm is dropped with the
 reason. Never put a firm on the List with a check marked "probably".
@@ -117,29 +122,48 @@ reason. Never put a firm on the List with a check marked "probably".
 
 | What | Where | Required |
 | --- | --- | --- |
+| Name | `name` | yes |
 | Website | `websiteUrl` | yes |
+| X / Twitter | `attributes.twitter_url` | searched always; filled when it has one, linked from its own site |
 | LinkedIn company page | `linkedinUrl` | yes, unless it has none (say where you searched) |
-| X / Twitter | `attributes.twitter_url` | when it has one, linked from its own site |
-| General email (hello@, info@, team@) | `attributes.general_email` | when published on its site, with the page in the profile note |
-| Office phone | `attributes.phone` | when published, international format |
+| Office phone | `attributes.phone` | searched always; filled when published, international format |
+| General email (pitch@, deals@, hello@, info@) | `attributes.general_email` | searched always; filled when published on its site, with the page in the profile note |
 | HQ, description, tags (every applicable kind), cheque buckets, `leads_rounds`, `fund_size`, `notable_investments` | as `research-an-investor.md` in `../../signals/references/` says | what the sources support, nothing more |
 
 **Its people: two or three**, the ones this founder should write to, in this order: the partner
 who leads this sector or stage, a second partner or principal who covers it, then the person
 who runs the firm's deal flow (a platform or investment team member who takes first meetings).
 Not the fund's CFO, LPs, operating partners who don't invest, or a junior analyst when a partner
-covers the sector. A two-person fund has two. Each person gets the five contact fields of house
-rules §5, the contact tools first because they are cheap (`budget.md`), the web for what they miss:
+covers the sector. A two-person fund has two. Each person gets the work email, work phone, LinkedIn
+and X of house rules §5, by the **contact pass** (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`),
+in this order:
 
-1. `domain_search` on the firm's domain: its people, titles, LinkedIns and the address pattern;
-2. `find_email` (Hunter, by name and domain), then `verify_email`;
-3. `enrich_person` (Lemlist) for what is still missing: `findEmail`, `findPhone` (work only),
-   `linkedin`, and `verifyEmail` for an address still unverified;
-4. the firm's team page and the person's LinkedIn, fetched, for the role (does it cover this
-   sector?), current title and anything the tools did not give. Pattern inference only as house
-   rules §5 allows.
+1. **The firm's evidence, once** (contact-research.md §3): its team, contact, imprint and press
+   pages fetched, every published address with who and where, the mail domain and its pattern with
+   its confidence. The same fetches give the firm's X, office phone and general email.
+2. **Each person:** a published address first, then the pattern (high or medium only); the team
+   page and their LinkedIn, fetched, for the role (does it cover this sector?), current title,
+   LinkedIn URL, X and a direct line if one is published.
+3. **A verifier, where one is available**, for what is left: Yellowtail's `domain_search`,
+   `find_email` and `verify_email` work only with a workspace Hunter key, which the desk does not
+   have yet (Perry, 29 Nov 2026), so they refuse and are skipped; `enrich_person` (Yellowtail's
+   Lemlist) for an email the pass could not find and to verify a pattern address, within the order's
+   enrichment budget; any connected enrichment connector (`research-connectors.md` §2).
 
-Every value filed carries its source; only a deliverable check makes an email `verified`.
+Every value filed carries its source; everything the pass finds is `unverified`, and only a
+deliverable check makes an email `verified`.
+
+**The contact gate** (Perry, 29 Nov 2026). A customer paid for people to write to, so an empty
+contact is a defect, not a gap. Before a firm goes into the review sheet:
+
+- every firm and person field is a value with its source or `not found — searched: …`;
+- its **primary contact has a work email** (published, a high or medium pattern, or verified). No
+  email for the best person → make the next person at the firm who has one the primary (and say why
+  in the dossier) → no one at the firm has one → the firm is **rejected** with the reason `no
+  reachable contact` (the reviewer can rescue it from Rejected);
+- a firm's general inbox never stands in for its primary contact's email.
+
+Each run reports the order's coverage (contact-research.md §2), and the sheet's Summary carries it.
 
 **Its primary contact** is the first of those people: the one the List tells the founder to
 write to.

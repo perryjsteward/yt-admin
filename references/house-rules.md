@@ -55,15 +55,15 @@ draft of its own.
 
 **A new investor found by `/investors find` is the third** (Perry, 17 Oct 2026). So that the
 catalog grows with every search, it files each new investor firm its shortlist keeps, without a
-card: the firm only (no people, no new tags), only when the `file_investor` dry run passes with no
-duplicates, and with a profile note whose first line is `Auto-filed by /find-investors, unreviewed`,
+card: the firm only (no people, no new tags), with its six contact fields searched (§5), only when
+the `file_investor` dry run passes with no duplicates, and with a profile note whose first line is `Auto-filed by /find-investors, unreviewed`,
 which is how the desk finds them to check (`/yt-admin:catalog-hygiene`). Its header
 says how many it filed.
 
 **The desk's scheduled research is the fourth** (Perry, 4 Nov 2026). Run with `--unattended` on a
 schedule, `/yt-admin:prospecting`, `/yt-admin:lead-enrichment` and `/yt-admin:signals scan` write
-without a card, because nobody is there to approve one: new investor firms and their people, only on
-a clean `file_investor` dry run, with existing tags, and a profile note whose first line is
+without a card, because nobody is there to approve one: new investor firms and their people, only
+after the contact pass (§5) and on a clean `file_investor` dry run, with existing tags, and a profile note whose first line is
 `Auto-filed by /prospecting, unreviewed`; public contact details filled into empty fields (or
 correcting an unverified one), each with its status and source (§5); and at most two signals per
 firm, published after a clean dry run. None of them creates a tag, changes a
@@ -111,30 +111,36 @@ their people. Always pass the project's `workspaceId`.
 - **Elsewhere** (`duplicates[].elsewhere`): the investor is already in Yellowtail, in another
   workspace's private catalog. Don't file it again; say so on the card.
 
-## 5. Contact details: a required search, and how sure we are
+## 5. Contact details: the contact pass is a gate
 
-Every person a skill files is searched for **five contact fields**, and the card shows all five,
-each with its value, status and source, or `not found — searched: <where>`. A person line missing
-one of them is an incomplete card: finish the search before showing it.
+**Nothing new is filed without its contact details searched** (Perry, 29 Nov 2026). Before any skill
+files a new firm or a new person, by card, unattended, from an order's sheet or auto-filed, it runs
+the **contact pass** (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`) over every field, in
+this order:
 
-| Field | Bundle keys | Search |
+- **a firm:** name, website, X / Twitter (`attributes.twitter_url`), LinkedIn company page, office
+  phone (`attributes.phone`), general email (`attributes.general_email`);
+- **a person:** name, work email, work phone, LinkedIn, X / Twitter (and their location on the way).
+
+Each field ends with a value, its status and one source line, or `not found — searched: <where>`. A
+card missing a field in both states is unfinished: finish the pass before showing it, and never file
+it. Filling an existing record's empty fields runs the same pass for those fields.
+
+| Field | Bundle keys | Search (contact-research.md has the method) |
 | --- | --- | --- |
-| LinkedIn | `linkedinUrl`, `linkedinStatus` | **Always.** Web search `"<full name>" "<firm>" site:linkedin.com/in`, the firm's team page (its LinkedIn links), the person's own site. Match firm, title and city before taking a profile; it is the dedup key |
-| Work email | `email`, `emailStatus` | In this order, stopping at the first that gives one: (1) Hunter through Yellowtail when the workspace has a key (`find_email` for the named person, then `verify_email`), or another enrichment connector (Apollo, Clay: find, then verify); (2) an address the person publishes themselves, or the firm's site, team or contact page naming them; (3) **pattern inference** by hand, below, filed `unverified`. No Hunter key → say once "I searched by hand; for verified emails connect Hunter in Settings → Integrations" |
+| Work email | `email`, `emailStatus` | (1) Hunter where the workspace has a key (`find_email`, then `verify_email`) or another enrichment connector is connected (find, then verify); (2) an address the person publishes, or the firm's pages naming them; (3) the firm's **pattern**, from real published addresses at its own domain (§4 of the method). Without a verifier, say once "Contact pass by hand; no verifier connected" |
+| Work phone | `phone`, `phoneStatus` | a number published as theirs; an enrichment connector. The firm's office line is the firm's (`attributes.phone`), never a person's |
+| LinkedIn | `linkedinUrl`, `linkedinStatus` | **Always.** `"<full name>" "<firm>" site:linkedin.com/in`, the team page's links, their own site. Match firm, title and city before taking a profile; it is the dedup key |
 | X / Twitter | `twitterHandle` | linked from their site, the team page or LinkedIn; a handle found by search only if the profile names the firm or their role |
-| Work phone | `phone`, `phoneStatus` | the firm's site or contact page (office line), a work number they publish, an enrichment connector |
 | Location | `locationCity`, `locationCountry` | LinkedIn, the team page, the office they sit in |
-
-A firm gets the same treatment for its **website**, **LinkedIn company page** and **X handle**
-(`websiteUrl`, `linkedinUrl`; a firm has no X field, so its handle goes on the card and in the
-profile note).
 
 **Pattern inference** is allowed only when at least one real, published address at **that firm's
 domain** (the investor firm, or the startup for a founder) shows the pattern: `sarah@kiln.vc` on kiln.vc/team shows `first@kiln.vc`, so James Rowe
 there is `james@kiln.vc`. Filed `unverified`, and the card says
-`pattern from sarah@kiln.vc (kiln.vc/team)`. No published address at the domain → no pattern → no
-email: never invent one from a "usual" format, and never infer from another firm's addresses. Two
-published addresses with different patterns (`sarah@`, `j.rowe@`) → no inference; say so.
+`pattern {first}@ from sarah@kiln.vc (kiln.vc/team), medium`. No published address at the domain → no
+pattern → no email: never invent one from a "usual" format, and never infer from another firm's
+addresses. Two published addresses with different patterns (`sarah@`, `j.rowe@`) and no majority → no
+inference; say so.
 
 Statuses (`emailStatus`, `phoneStatus`, `linkedinStatus`; the app shows them next to the value):
 
@@ -147,8 +153,8 @@ Statuses (`emailStatus`, `phoneStatus`, `linkedinStatus`; the app shows them nex
 - **A named person, never a role inbox.** A person's email is theirs alone. Never file `info@`,
   `hi@`, `hello@`, `contact@`, `team@`, `office@`, `invest@`, `media@` or any other shared or role
   address as a person's `email`, and never use one as the evidence for a pattern. A firm's general
-  inbox can be noted on the firm (its profile note), not on a person. Find the partner most likely to
-  take this round (sector, stage, recent deals) and their own address.
+  inbox goes on the firm (`attributes.general_email`), not on a person. Find the partner most likely
+  to take this round (sector, stage, recent deals) and their own address.
 - **Work details only.** Never a personal email address or a personal phone number, whatever a
   source shows. Don't propose one: the server refuses a work email on a personal mailbox
   (gmail.com, googlemail.com, icloud.com, me.com, proton.me, protonmail.com, aol.com, and
@@ -158,25 +164,32 @@ Statuses (`emailStatus`, `phoneStatus`, `linkedinStatus`; the app shows them nex
 
 **Every contact detail filed carries its source.** A person's bundle has `sources`
 `{ email?, phone?, linkedinUrl?, twitterHandle? }`: one short line per field saying where the value
-came from (`listed on quarrylane.vc/team`, `pattern from sarah@kiln.vc (kiln.vc/team)`, an
-enrichment tool's `source`). The app stores it per field with a date and shows it on hover.
-Research gives `unverified`; only the user's own material, their say-so or a deliverable check
-gives `verified`.
+came from (`listed on quarrylane.vc/team`, `pattern {first}@ from sarah@kiln.vc (kiln.vc/team),
+medium`, an enrichment tool's `source`). The app stores it per field with a date and shows it on
+hover. A firm's X, phone and general email carry theirs in the profile note. Research gives
+`unverified`; only the user's own material, their say-so or a deliverable check gives `verified`.
 
-Every person on a card is shown the same way, five lines under the name (X and location carry a
-source but no status):
+Every firm and person on a card is shown the same way, a line per field in the order above (X and
+location carry a source but no status):
 
 ```
+1. Quarry Lane Ventures — **new**
+   Website quarrylane.vc
+   X x.com/quarrylanevc (linked from quarrylane.vc)
+   LinkedIn linkedin.com/company/quarry-lane-ventures (matched on site and HQ)
+   Phone +43 1 234 5678 (quarrylane.vc/impressum)
+   General email pitch@quarrylane.vc (quarrylane.vc/contact)
+
 - Elena Varga — **new**, General Partner
-  LinkedIn linkedin.com/in/elena-varga (unverified; linked from quarrylane.vc/team)
   Email elena@quarrylane.vc (unverified; listed on quarrylane.vc/team)
+  Phone not found — searched: quarrylane.vc/contact, press releases
+  LinkedIn linkedin.com/in/elena-varga (unverified; linked from quarrylane.vc/team)
   X @elenavarga (linked from her LinkedIn)
-  Phone not found — searched: quarrylane.vc/contact, Hunter
   Location Vienna, AT (LinkedIn)
 ```
 
-A person already in Yellowtail shows what is on file (`on file`) and only the fields the card adds or
-changes are written.
+A firm or person already in Yellowtail shows what is on file (`on file`) and only the fields the card
+adds or changes are written.
 
 ## 6. Never invent
 

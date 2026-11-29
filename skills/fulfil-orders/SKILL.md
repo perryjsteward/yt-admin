@@ -1,6 +1,6 @@
 ---
 name: fulfil-orders
-description: Yellowtail Admin — Work the order queue. A customer who buys their investor list or the licence gets an order due in 48 hours. Research runs write the investor profile from the brief and targeting, build a pool from the catalog and fresh web research, score every firm, check each three ways (fit, live, contacts) with a separate verifier, find 2-3 people per firm with verified contacts (Hunter, Lemlist), the firm's website, LinkedIn, X, email and phone, a firm and a person signal, and a note on why each fits - and put it all in a review spreadsheet (xlsx, and a Google Sheet when Drive is connected), writing nothing to Yellowtail. A person marks each row approve, drop or hold and edits what is wrong; then --upload files only the approved rows, fills the customer's List of 200+ with their notes and delivers the order, which emails the customer. About $10 of model spend an order. Use for "fulfil orders", "deliver order 1001", "upload the order sheet", "work the order queue", or a scheduled task.
+description: Yellowtail Admin — Work the order queue. A customer who buys their investor list or the licence gets an order due in 48 hours. Research runs write the investor profile from the brief, build and score a pool from the catalog and the web, check each firm three ways (fit, live, contacts) with a separate verifier, find 2-3 people per firm and run the contact pass on every firm and person (website, X, LinkedIn, phone, general email; email, phone, LinkedIn, X; unverified with sources), rejecting any firm whose primary contact has no email, add a firm and a person signal and a note on why each fits, and put it all in a review spreadsheet, writing nothing to Yellowtail. A person marks each row approve, drop or hold; then --upload files only the approved rows, fills the customer's List of 200+ and delivers the order, which emails the customer. About $10 of model spend an order. Use for "fulfil orders", "deliver order 1001", "upload the order sheet", "work the order queue", or a scheduled task.
 argument-hint: "[order number] [--upload] [--all] [--deliver] [--check] [--batch N]"
 ---
 
@@ -38,6 +38,8 @@ Read, before anything else:
   researched, 10 spot-checks), the light path for complete catalog firms, and how spend is counted.
 - `${CLAUDE_PLUGIN_ROOT}/skills/signals/references/research-an-investor.md` — how a firm's fields
   and tags are filled, and `what-is-a-signal.md` beside it.
+- `${CLAUDE_PLUGIN_ROOT}/references/contact-research.md` — the contact pass, and the gate no firm
+  or person passes without it.
 - `${CLAUDE_PLUGIN_ROOT}/references/research-connectors.md` — the enrichment connectors.
 
 ## Arguments
@@ -63,7 +65,8 @@ Read, before anything else:
 | `list_research_checks`, `create_research_checks` | steps 5 and 10: what earlier runs did, rejected and spent; this run's record | yes, the log |
 | `list_prospects`, `list_companies`, `search_companies`, `get_company`, `search_people` | steps 6–7: the catalog's candidates and dedup | no |
 | `list_signals` | step 7: signals already on file for each firm and person | no |
-| `find_email`, `verify_email`, `domain_search`, `enrich_person`, `get_enrichment` | steps 7–8: people and their contact details | no |
+| `enrich_person`, `get_enrichment` | steps 7–8: an email the contact pass could not give a primary, and checking a pattern address (Lemlist) | no |
+| `find_email`, `verify_email`, `domain_search` | steps 7–8: only with a workspace Hunter key, which the desk has not got yet; they refuse otherwise | no |
 | `create_file`, `update_file`, `search_files`, `read_file_content` | steps 9 and U1: the Google Sheet copy, when Google Drive is connected | yes, the sheet |
 | `list_lists`, `create_list`, `get_list` | steps U3 and U6: the List | yes, the List |
 | `file_investor` | step U4: approved new firms with their people; empty fields and new people on catalog firms | yes, dry run first |
@@ -100,14 +103,18 @@ Read, before anything else:
    failures and red flags with the reason. Rank the rest, and mark the catalog firms that take the
    light path (budget.md).
 7. **Research the next batch** (`--batch`, best-ranked first): a dossier per firm
-   (`verification.md`), with the firm's own details, its two or three people and every contact
-   field (contact tools first), the firm and person signals (reuse anything on file from the last
+   (`verification.md`), with the firm's own details, its two or three people, and the **contact
+   pass** on all of them (research-standard §5: the firm's evidence collected once, then the firm's
+   six fields and each person's email, phone, LinkedIn and X, in that order), the firm and person
+   signals (reuse anything on file from the last
    six months first), and the note. **Haiku subagents, five firms each, in parallel**; at most one
    search per new firm and none for a catalog firm; known URLs fetched instead. Light-path firms are
    built from Yellowtail without research. This run reads the dossiers, never the pages.
 8. **Verify the batch** with **Haiku verifier subagents** (`verification.md`), ten dossiers each,
    never the ones that researched them. PASS and fixed-and-rechecked firms go on; FAILs are rejected
-   with the reason. Then a **Sonnet spot-check** of one passed firm in twenty (at most 10 an order).
+   with the reason, and so is a firm that fails the **contact gate** (research-standard §5: a field
+   in neither state, or a primary contact with no work email after trying the firm's other people
+   and `enrich_person`), with `no reachable contact`. Then a **Sonnet spot-check** of one passed firm in twenty (at most 10 an order).
    Check the batch against what is already in the sheet: the balance (research-standard §3), and no
    two notes the same text.
 9. **Write the review sheet** (review-sheet.md): the batch's passing firms on **Firms**, their
@@ -158,7 +165,9 @@ U5. **Fill the List:** `add_many_to_list` in batches of up to 50, with `companyI
     `primaryPersonIds` (each firm's primary from the sheet) and `notes` (each firm's "Why it's
     here", keyed by company id). Write the **Filed** column back to the sheet.
 U6. **Final pass:** `get_list` and read it top to bottom as the customer will: every firm has its
-    note and a primary contact with a way to reach them. Fix with `update_list_entry`; a firm that
+    note and a primary contact **with a work email** (the contact gate, research-standard §5). A
+    firm without one is fixed (another approved person at the firm as primary) or removed and
+    reported, and does not count toward `targetFirms`. Fix with `update_list_entry`; a firm that
     turns out wrong now is removed (`remove_from_list`) and reported.
 U7. **Deliver, or say why not.**
     - **The List holds at least `targetFirms`:** write a `deliveryNote`, one honest line for the
@@ -191,7 +200,9 @@ the first day.
 
 Display: inline — per order: its number, customer and project, the sheet against the target (or,
 after an upload, the List against it), this run's firms added to the sheet (catalog, new, light
-path), rejected with the top reasons, emails verified, signals reused and found, the order's spend
+path), rejected with the top reasons (`no reachable contact` counted on its own), contact coverage
+(primaries with an email; emails published, pattern and verified; phones, LinkedIn, X; firms' X,
+phone and general email), signals reused and found, the order's spend
 against its caps, the sheet's link, and the one thing a person needs to do next; after an upload,
 what was filed, skipped and why, and whether it was delivered and the email queued. One
 `show_results` card for the order (`get_order`). A scheduled run with nothing to do says only "No
