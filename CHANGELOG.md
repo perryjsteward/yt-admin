@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 (29 Nov 2026)
+
+- **`/fulfil-orders` uses a lead enrichment tool** (Perry, 29 Nov 2026: "this is paid for, so we
+  should use a tool"). Before researching an order it checks for a connected enrichment connector
+  (Hunter, Apollo, Lemlist, Clay or another). With one, every person in the order has their email
+  found or verified by it after the contact pass, primaries first: a deliverable verdict files
+  `verified`, `invalid` is removed. With none, a run by hand stops and asks whether to continue
+  without one or stop to connect one; a scheduled run waits with the question in the desk note,
+  unless the order is due within 24 hours. `--no-enrichment` continues without asking. The choice
+  and the tool used are recorded in the desk note and the sheet's Summary.
+
 ## 0.7.0 (29 Nov 2026)
 
 - **The contact pass is a gate** (Perry, 29 Nov 2026). New shared reference

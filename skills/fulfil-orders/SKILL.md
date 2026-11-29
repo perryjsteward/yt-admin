@@ -51,6 +51,8 @@ Read, before anything else:
   the final pass. **Unattended runs pass it.**
 - `--check`: report the queue (number, customer, due, firms in the sheet, approved, on the List)
   and write nothing.
+- `--no-enrichment`: research without an enrichment tool, without asking (§ An enrichment tool
+  first). The person running it has decided; the order's desk note records that they did.
 - `--batch N`: the most firms to research and verify in this run (default 60). A run stops at the
   end of a batch so a scheduled run never outlasts its slot; the next run continues the same order.
 
@@ -65,7 +67,8 @@ Read, before anything else:
 | `list_research_checks`, `create_research_checks` | steps 5 and 10: what earlier runs did, rejected and spent; this run's record | yes, the log |
 | `list_prospects`, `list_companies`, `search_companies`, `get_company`, `search_people` | steps 6–7: the catalog's candidates and dedup | no |
 | `list_signals` | step 7: signals already on file for each firm and person | no |
-| `enrich_person`, `get_enrichment` | steps 7–8: an email the contact pass could not give a primary, and checking a pattern address (Lemlist) | no |
+| Enrichment connectors (Hunter, Apollo, Lemlist, Clay or another) | step 3: is one connected? Steps 7–8: find and verify every person's email (§ An enrichment tool first) | no |
+| `enrich_person`, `get_enrichment` | steps 7–8: Yellowtail's Lemlist, after any connector, for what is still missing or unverified | no |
 | `find_email`, `verify_email`, `domain_search` | steps 7–8: only with a workspace Hunter key, which the desk has not got yet; they refuse otherwise | no |
 | `create_file`, `update_file`, `search_files`, `read_file_content` | steps 9 and U1: the Google Sheet copy, when Google Drive is connected | yes, the sheet |
 | `list_lists`, `create_list`, `get_list` | steps U3 and U6: the List | yes, the List |
@@ -75,13 +78,48 @@ Read, before anything else:
 | `update_list_entry`, `remove_from_list` | step U6: a corrected note or primary; a firm that failed the final pass | yes |
 | `show_results` | output: the order (`get_order`) | no |
 
+## An enrichment tool first
+
+The customer paid for people to write to, so an order's contacts are found and checked with a
+**lead enrichment tool**, not only by hand (Perry, 29 Nov 2026). At step 3, before any research,
+look at the tools this session has (`${CLAUDE_PLUGIN_ROOT}/references/research-connectors.md` §1)
+for an enrichment connector: **Hunter** (domain search, email finder, email verifier), **Apollo**,
+a **Lemlist** connector, **Clay**, or any other connector whose tools find or verify a work email.
+One that is listed but not signed in, or refuses its first call, does not count.
+
+- **One or more connected:** say which in the run's report and the desk note's first line for the
+  order ("Enrichment: Hunter"), and use it as research-standard §5 says: every person's email
+  found or verified by the tool, after the contact pass.
+- **None connected, run by hand:** stop before research and ask, as the first line of the reply:
+
+  > **No lead enrichment tool is connected** (Hunter, Apollo, Lemlist, Clay). Order #1001 is paid
+  > for, and without one every email will be built by hand from the firm's published pattern and
+  > filed unverified; none can be verified. Continue without one, or stop so you can connect one
+  > (claude.ai Settings → Connectors) and run this again?
+
+  `continue` → research with the contact pass alone (and Yellowtail's Lemlist, `enrich_person`,
+  if the server has a key), and the desk note says "Enrichment: none connected; continued by
+  <name>, <date>". `stop` → nothing is written; say how to connect one. Ask once per order: a later
+  run of the same order whose desk note records the choice does not ask again.
+- **None connected, scheduled run** (nobody to ask): don't start or continue the research. Write the
+  question into the order's `deskNote` ("Waiting: no enrichment tool connected in the client that
+  runs this schedule. Connect one, or run /yt-admin:fulfil-orders <number> --no-enrichment to
+  continue without"), report it, and leave the order. **Exception:** when the order is due within
+  24 hours, continue without one rather than miss the 48 hours, and say so in the desk note and the
+  report as the first line.
+- `--no-enrichment` skips the question and continues, recorded the same way.
+
+An upload (`--upload`) files what the reviewer approved and does not need a tool.
+
 ## Research (steps 1–10)
 
 1. **Platform admins only.** `whoami`; if `isPlatformAdmin` is false, say orders are the Yellowtail
    team's and stop.
 2. **Find the work.** With a number, `list_orders` with `number`. Otherwise `list_orders` with
    `open: true`. Nothing open: say "No orders waiting" and stop. With `--check`, report and stop.
-3. **Pick it up.** The first open order (each, with `--all`). Skip one `in_progress` and assigned to
+3. **Check for an enrichment tool** (§ An enrichment tool first) before picking up an order whose
+   research has not finished; stop or continue as that section says. Then **pick it up.** The
+   first open order (each, with `--all`). Skip one `in_progress` and assigned to
    someone else unless it was named or is overdue: say who has it. Otherwise `update_order` with
    `status: in_progress` (it assigns you), then `get_order`. **An upgrade** (a licence order already
    delivered, its desk note naming the list order) has nothing to build: skip it. **A sheet whose

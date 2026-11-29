@@ -27,6 +27,7 @@ Keep the columns in this order: the reviewer's columns first, so marking is quic
 
 **Summary** — the order (number, customer, project, due), the investor profile (research-standard
 §1), firms ready / approved / dropped / held, the spend so far against its caps (budget.md), the
+enrichment tool used (`Hunter: 598 lookups` or `none connected; continued by <name>`), the
 **contact coverage** (primary contacts with an email: 212/212; people's emails 540/612 — 140
 published, 392 pattern, 8 verified; phones, LinkedIn and X likewise; firms' X, phone and general
 email), and the three lines that tell a reviewer how to mark the sheet (below).

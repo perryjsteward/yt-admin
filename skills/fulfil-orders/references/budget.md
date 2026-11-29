@@ -54,8 +54,10 @@ say in the run's report that the model could not be chosen, since the order will
   Perry, 29 Nov 2026) the firm's evidence comes from fetches the dossier makes anyway: team,
   contact, imprint and press pages, read once for every person there. A `"@<domain>"` search only
   for a new firm whose own pages show no named address, inside the 200-search cap; when the cap is
-  near, skip it and the email is `not found`. `enrich_person` (Lemlist) is for primaries the pass
-  could not give an email, before a firm is rejected for having no reachable contact.
+  near, skip it and the email is `not found`. The enrichment tool (`SKILL.md` §
+  An enrichment tool first) is billed in its own credits, not here: it is used for every person in
+  the order (research-standard §5), primaries first, so that if credits run out the people the
+  customer writes to first are the ones checked.
 - **Small subagents, short answers.** A researcher takes five firms, a verifier ten dossiers, so no
   Haiku prompt passes 100K tokens. Each writes its dossiers to files and returns one line per firm
   (`PASS · Northwind Climate · 18/20 · 3 people · signals 1 reused 1 new`), never page text.

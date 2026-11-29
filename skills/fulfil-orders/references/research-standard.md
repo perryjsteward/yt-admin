@@ -144,11 +144,23 @@ in this order:
 2. **Each person:** a published address first, then the pattern (high or medium only); the team
    page and their LinkedIn, fetched, for the role (does it cover this sector?), current title,
    LinkedIn URL, X and a direct line if one is published.
-3. **A verifier, where one is available**, for what is left: Yellowtail's `domain_search`,
-   `find_email` and `verify_email` work only with a workspace Hunter key, which the desk does not
-   have yet (Perry, 29 Nov 2026), so they refuse and are skipped; `enrich_person` (Yellowtail's
-   Lemlist) for an email the pass could not find and to verify a pattern address, within the order's
-   enrichment budget; any connected enrichment connector (`research-connectors.md` §2).
+3. **The enrichment tool** (`SKILL.md` § An enrichment tool first), for **every person in the
+   order**, not only what the pass missed: an order is paid for. With the connector's own tools
+   (Hunter: domain search on the firm's domain, email finder by name and domain, email verifier;
+   Apollo: people match; Lemlist or Clay: find and verify), in `research-connectors.md` §2's order,
+   one lookup per person per provider:
+   - **find** the email where the pass found none, and the phone or LinkedIn where they are missing;
+   - **verify** every email the pass found or built, primaries first. `valid` / `deliverable` /
+     `verified` → filed `verified`, naming the tool; `accept_all`, `risky` or `unknown` → stays
+     `unverified` with the verdict in its source; `invalid` → removed, and the next address the
+     tool or the pass gives is tried;
+   - a tool's address that disagrees with the pass's: the tool's, if it verifies; otherwise keep the
+     published one over either.
+   Then Yellowtail's Lemlist (`enrich_person`, when the server has a key) for what is still missing.
+   Yellowtail's own `find_email` / `verify_email` / `domain_search` need a workspace Hunter key and
+   refuse without one; a Hunter **connector** is used directly instead. A provider that runs out of
+   credits mid-order is dropped, named in the report and the desk note, and the rest of the order
+   stays with the next provider or the contact pass.
 
 Every value filed carries its source; everything the pass finds is `unverified`, and only a
 deliverable check makes an email `verified`.
