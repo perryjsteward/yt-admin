@@ -15,7 +15,7 @@ Customers never install this. They get **Yellowtail Club**: the `yt` plugin
 | **Yellowtail Club** | `https://www.yellowtail.club/api/mcp` | customers (while `customer.mcp` is off, platform admins only) | `yt` |
 
 Yellowtail Admin lists every Yellowtail Club tool plus the desk's: the global catalog, orders, join
-invites, accounts, research queues and Lemlist enrichment, proposals and snapshots, and the
+invites, accounts, research queues and Lemlist enrichment, funding rounds, proposals and snapshots, and the
 admin-only deletes. So these skills need only this connector, though they hand customer-side work to
 `/yt:` commands, which is why `yt` is installed alongside.
 
@@ -35,7 +35,7 @@ with a platform admin account. In claude.ai or Claude Desktop, add it by hand: S
 sign in and **Allow**. Ask Claude *"Who am I in Yellowtail?"*: `whoami` should say
 `isPlatformAdmin: true`. Not a platform admin, every call is refused.
 
-The scheduled research (`/prospecting`, `/lead-enrichment`, `/signals scan`, `/fulfil-orders`) runs
+The scheduled research (`/prospecting`, `/lead-enrichment`, `/signals scan`, `/portfolio`, `/fulfil-orders`) runs
 in a Claude Desktop scheduled task on a machine signed in to this connector: `/schedules` sets them
 up. Connect any enrichment connectors (Apollo, Lemlist, Clay, Hunter) and **Apify** in that same
 client too: the research skills find and use them, and run on the web alone without them
@@ -52,6 +52,7 @@ client too: the research skills find and use them, and run on the web alone with
 | `/tag-backfill` | After a new tag, retag the catalog's firms that should carry it, on approval |
 | `/prospecting` | Daily: new investor firms and their people for the next five paying projects |
 | `/lead-enrichment` | Daily: public details for the next 25 firms and 25 people; enrichment connectors (Apollo, Lemlist, Clay, Hunter) for the rest |
+| `/portfolio` | Daily: funding rounds from the last 24 months for the next 10 investors, with their startups and co-investors (the Portfolio and Co-investors tabs); one firm with `--firm`, a Crunchbase export with `--csv` |
 | `/schedules` | Sets up the scheduled runs above, or shows how they went (`--status`) |
 
 Install alongside `yt`: these skills point at `/yt:` commands (`/yt:investors find`,

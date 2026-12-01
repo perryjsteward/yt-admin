@@ -67,12 +67,14 @@ Read, before anything else:
 | `list_research_checks`, `create_research_checks` | steps 5 and 10: what earlier runs did, rejected and spent; this run's record | yes, the log |
 | `list_prospects`, `list_companies`, `search_companies`, `get_company`, `search_people` | steps 6–7: the catalog's candidates and dedup | no |
 | `list_signals` | step 7: signals already on file for each firm and person | no |
+| `list_portfolio`, `list_funding_rounds`, `list_co_investors` | steps 4, 6–8: what each firm actually backed (sector, geography, stage, recency, leads), comparable startups' investors, and firms that co-invest with the best fits | no |
 | Enrichment connectors (Hunter, Apollo, Lemlist, Clay or another) | step 3: is one connected? Steps 7–8: find and check each firm's main contact's email (§ An enrichment tool first) | no |
 | `enrich_person`, `get_enrichment` | steps 7–8: Yellowtail's Lemlist, after any connector, for what is still missing or unverified | no |
 | `find_email`, `verify_email`, `domain_search` | steps 7–8: only with a workspace Hunter key, which the desk has not got yet; they refuse otherwise | no |
 | `create_file`, `update_file`, `search_files`, `read_file_content` | steps 9 and U1: the Google Sheet copy, when Google Drive is connected | yes, the sheet |
 | `list_lists`, `create_list`, `get_list` | steps U3 and U6: the List | yes, the List |
 | `file_investor` | step U4: approved new firms with their people; empty fields and new people on catalog firms | yes, dry run first |
+| `file_funding_round` | step U4: the approved rounds found while researching each approved firm | yes, dry run first |
 | `file_signal` | step U4: approved signals | yes, dry run first |
 | `add_many_to_list` | step U5: approved firms, with `primaryPersonIds` and `notes` (why it is here) | yes |
 | `update_list_entry`, `remove_from_list` | step U6: a corrected note or primary; a firm that failed the final pass | yes |
@@ -138,7 +140,8 @@ An upload (`--upload`) files what the reviewer approved and does not need a tool
    finished when the sheet holds `targetFirms` firms that are not dropped: go to step 10.
 6. **Build the pool and score it** (research-standard §2–3): the catalog first (no searches: its
    data is already here), then the web with searches that each name many firms (budget.md), to
-   about 1.3× what the sheet still needs. Score each candidate from what is known; drop gate
+   about 1.3× what the sheet still needs. Score each candidate from what is known (a catalog firm's
+   `list_portfolio` first, research-standard §3); drop gate
    failures and red flags with the reason. Rank the rest, and mark the catalog firms that take the
    light path (budget.md).
 7. **Research the next batch** (`--batch`, best-ranked first): a dossier per firm
@@ -146,7 +149,10 @@ An upload (`--upload`) files what the reviewer approved and does not need a tool
    pass** on all of them (research-standard §5: the firm's evidence collected once, then the firm's
    six fields and each person's email, phone, LinkedIn and X, in that order), the firm and person
    signals (reuse anything on file from the last
-   six months first), and the note. **Haiku subagents, five firms each, in parallel**; at most one
+   six months first), the firm's rounds found on the way that are not on file (the dossier's
+   **Rounds**: startup, type, date, size as stated, who led, co-investors, source; never a search
+   of its own), and the note, which cites what the firm's portfolio shows (`list_portfolio` for a
+   catalog firm, read in step 6). **Haiku subagents, five firms each, in parallel**; at most one
    search per new firm and none for a catalog firm; known URLs fetched instead. Light-path firms are
    built from Yellowtail without research. This run reads the dossiers, never the pages.
 8. **Verify the batch** with **Haiku verifier subagents** (`verification.md`), ten dossiers each,
@@ -157,7 +163,7 @@ An upload (`--upload`) files what the reviewer approved and does not need a tool
    Check the batch against what is already in the sheet: the balance (research-standard §3), and no
    two notes the same text.
 9. **Write the review sheet** (review-sheet.md): the batch's passing firms on **Firms**, their
-   people on **People**, signals to file on **Signals**, rejections on **Rejected**, and refresh
+   people on **People**, signals to file on **Signals**, rounds to file on **Rounds**, rejections on **Rejected**, and refresh
    **Summary**. Append; never reorder or overwrite a row a person may have marked. Save the `.xlsx`
    and, with Google Drive connected, create or replace the Google Sheet. **Nothing is filed in
    Yellowtail here.**
@@ -200,6 +206,11 @@ U4. **File the approved firms**, in this order:
       approved new people. A `verified` value is never overwritten; a reviewer's edit to a filled
       field is reported for the desk to change by hand, not forced.
     - **Signals:** `file_signal` dry run, then filed, for each approved signal.
+    - **Rounds:** after its firm and signals, `file_funding_round` dry run, then filed, for each
+      approved round on **Rounds** (the firm by its `companyId`, existing tags only on a new
+      startup, `source: research`, and `signalId` when an approved deal signal reports that
+      round). Co-investors Yellowtail lacks come back in `gaps`: the round is filed without them
+      and they are named in the report, never created here.
 U5. **Fill the List:** `add_many_to_list` in batches of up to 50, with `companyIds`,
     `primaryPersonIds` (each firm's primary from the sheet) and `notes` (each firm's "Why it's
     here", keyed by company id). Write the **Filed** column back to the sheet.
@@ -243,7 +254,7 @@ path), rejected with the top reasons (`no reachable contact` counted on its own)
 (primaries with an email; emails published, pattern and verified; phones, LinkedIn, X; firms' X,
 phone and general email), signals reused and found, the order's spend
 against its caps, the sheet's link, and the one thing a person needs to do next; after an upload,
-what was filed, skipped and why, and whether it was delivered and the email queued. One
+what was filed (firms, people, signals, rounds), skipped and why, and whether it was delivered and the email queued. One
 `show_results` card for the order (`get_order`). A scheduled run with nothing to do says only "No
 orders waiting".
 

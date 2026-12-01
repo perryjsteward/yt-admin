@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.9.0 (1 Dec 2026)
+
+- Rounds carry their announced `name`, `closedOn`, `investorCount`, a short markdown `description` and every source in `sourceUrls` (the startup's Funding card shows them).
+
+- **Portfolios and co-investors** (the app's `docs/plans/2026-12-01-portfolio-and-co-investors.md`).
+  Yellowtail now records funding rounds: a startup (a global company of kind `startup`) raises
+  rounds, each with its investors, lead or not. Every investor's page gains a Portfolio and a
+  Co-investors tab, and the desk's research files the rounds behind them.
+- **New `/portfolio`** (`/yt-admin:portfolio`): the daily backfill. Takes the next 10 firms from
+  `list_research_queue { kind: "portfolio" }` (subscribed customers' interests first, fewest rounds
+  first), finds the rounds each was in over the last 24 months (`--months`), from the firm's own
+  pages, announcements, filings and press (`source: research`, preferred), a Crunchbase CSV export
+  (`--csv`, cards in batches of 25) or the Crunchbase API on the desk's `CRUNCHBASE_API_KEY` when the
+  client can call it. Crunchbase data needs the paid data licence and is not shown to customers
+  until Perry confirms it. Files each round with `file_funding_round` (dry run first), new startups
+  tagged with existing industry (most specific plus parent) and country tags only, links any deal
+  signal on file (`signalId`), reports co-investors Yellowtail lacks as gaps (filed by hand through
+  `file_investor`'s card), and records a `portfolio` research check per firm. `--unattended` on the
+  schedule; `--firm` for one firm.
+- `/prospecting`: a new firm is filed with its last two years of rounds, after the firm.
+- `/signals scan` and `backfill`: every deal signal also files its round, linked with `signalId`;
+  backfill offers a round-only card for a deal whose signal is on file but whose round is not.
+- `/fulfil-orders`: fit and the why-note read what each firm actually backed (`list_portfolio`;
+  comparables' investors from `list_funding_rounds`, co-investors of the best fits from
+  `list_co_investors`); rounds found while researching go on the review sheet's new **Rounds** tab
+  and are filed at upload with the approved firms.
+- `/schedules`: the portfolio run, daily at 09:00 after the signal scan. `/help` routes portfolio,
+  co-investor and funding-round questions to `/portfolio`.
+- House rules are unchanged here (they are shared byte-for-byte with `yt` and `yt-raise`): §2's
+  fourth exception should name `/yt-admin:portfolio` and funding rounds in the next shared sync.
+
 ## 0.8.1 (29 Nov 2026)
 
 - **`/fulfil-orders` spends the enrichment tool on main contacts only** (Jack, 29 Nov 2026).

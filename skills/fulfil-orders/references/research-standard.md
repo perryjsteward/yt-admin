@@ -41,7 +41,11 @@ order's search budget (`budget.md`: about 60 searches for the pool, each naming 
    `list_companies` with the profile's tag facets for firms `list_prospects` ranked lower but that
    carry the stage and sector. Catalog firms are candidates, not answers: they go through the same
    checks as new ones (§4), because a firm filed a year ago may have stopped investing.
-2. **Comparable startups' investors** (§1): every lead and named participant in their rounds.
+2. **Comparable startups' investors** (§1): every lead and named participant in their rounds. A
+   comparable already in Yellowtail (a company of kind `startup`) gives them without a search:
+   `list_funding_rounds { companyId }` lists each round with its investors, leads first. Then
+   `list_co_investors` for the two or three strongest fits: firms that keep backing the same
+   startups are candidates too.
 3. **Recent deals in the sector, stage and geography**, last 12–18 months: trade press (Sifted,
    TechCrunch, EU-Startups, UKTN, Axios Pro, the sector's own press), firms' portfolio pages and
    announcements, LinkedIn posts by partners.
@@ -54,6 +58,15 @@ order's search budget (`budget.md`: about 60 searches for the pool, each naming 
 Every new firm is searched in Yellowtail before it is treated as new (house rules §3).
 
 ## 3. Choosing: the scorecard
+
+**Read what each firm actually backed first.** For every catalog firm, `list_portfolio
+{ companyId }` (and `leadOnly: true` when the order needs a lead) is its record of rounds:
+startups with their industry and geography tags, round types, dates and whether it led. It
+answers the gates and the score with no search: two or more portfolio companies in the sector, the
+geography or the stage count as evidence, the newest round dates Live, a comparable in it scores
+Thesis fit 4, and its leads say whether it leads. A firm whose portfolio contradicts its thesis
+page (says seed, backs Series B) is judged by the portfolio. A thin portfolio (few or no rounds on
+file) proves nothing either way: fall back to its own pages.
 
 Score every candidate in the pool. A firm is a **candidate for the List** only if it passes all
 four gates and scores 12 or more of 20.
@@ -206,7 +219,11 @@ three sentences, plain, specific and checkable:
 > names industrial decarbonisation. Leads seed rounds at £500K–£1.5M. Write to Anna Weiss,
 > the partner who led Kelvin; she posted about process-heat electrification in October.
 
-- **Lead with the strongest evidence**: a comparable deal, then the thesis, then a signal.
+- **Lead with the strongest evidence**: a comparable deal, then what its portfolio shows (`list_portfolio`:
+  "Led three UK B2B climate seed rounds in the last year, including Kelvin Labs"), then the thesis,
+  then a signal. Cite a round by its public announcement; never name Crunchbase as the source, nor
+  quote a round filed with `source: crunchbase` that has no public announcement, until Perry
+  confirms our Crunchbase licence.
 - **Name the person to write to** and why them.
 - **Say what makes it fit this round**: leads or follows, cheque range, stage.
 - Dates and numbers only from the dossier's sources. No hype ("top-tier", "perfect fit"), no

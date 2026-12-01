@@ -62,6 +62,12 @@ deliverable`), Phone, LinkedIn, X, Location, Sources, Key
 **Signals** — one row per signal to file (reused ones are only named on Firms): Decision, Firm,
 Person, Date, Type, Summary, Source URL, Key.
 
+**Rounds** — one row per funding round found while researching a firm that is not already on file
+(`list_funding_rounds`): Decision (empty means approve with its firm), Firm, Startup, Startup
+website, Country, Startup tags, Round type, Announced, Size (as the source states it, with its
+currency), Investors (leads marked), Source URL, Key (`<firm key>:<startup domain>:<round type>`).
+These are catalog facts, not part of the customer's List; they fill the firm's Portfolio tab.
+
 **Rejected** — every firm rejected, with the reason (gates, red flags, verification), so a reviewer
 can rescue one (`Decision: approve` here sends it back for research in the next run, not straight on
 the List).
@@ -84,8 +90,9 @@ the List).
 - **Approved firms only.** An edited cell is the reviewer's value: it is filed as written (an edited
   email is `unverified` with the source `edited by reviewer`, unless they wrote `verified`). Edited
   notes are used as written.
-- Filing is `SKILL.md` steps U4–U5 (`file_investor` dry run, `file_signal` dry run, then
-  `add_many_to_list` with `notes` and `primaryPersonIds`), now for the approved rows. A dry run that
+- Filing is `SKILL.md` steps U4–U5 (`file_investor` dry run, `file_signal` dry run,
+  `file_funding_round` dry run for the firm's rounds, then `add_many_to_list` with `notes` and
+  `primaryPersonIds`), now for the approved rows. A dry run that
   fails is reported with the row, never forced.
 - Writes back to the sheet: a **Filed** column on each row (`filed`, `on list`, or the refusal).
 - `drop` rows are recorded in the run's research check as rejected by the reviewer, so later runs

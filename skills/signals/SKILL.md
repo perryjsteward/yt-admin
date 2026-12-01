@@ -38,6 +38,13 @@ Then read that action's reference and follow it; the rest of this file applies t
   `references/proposal-format.md` § `file_signal`. Every signal has a firm, a dated public source,
   at least one real tag with sentiment, and passes a `dryRun: true` before it is shown or filed.
 - **Skip what is filed**: `search_signals` for the firm over the window before proposing.
+- **A deal is also a round.** In `scan` and `backfill`, every deal signal ("Northwind led Kelvin
+  Labs' £2.5M seed") also files the round it reports with `file_funding_round`, right after the
+  signal, passing the filed signal's id as `signalId` so the two are linked and never disagree: the
+  startup, the round, who led, every co-investor named. Co-investors Yellowtail lacks come back in
+  `gaps` and are reported, never created. How a round is built and tagged is
+  `${CLAUDE_PLUGIN_ROOT}/skills/portfolio/SKILL.md` § Steps 4–7; the rounds behind it fill the
+  firm's Portfolio and Co-investors tabs.
 - **Connected extras**: Apify (LinkedIn and X posts, browser pages, news search) and enrichment
   connectors (Apollo, Lemlist, Clay, Hunter) are used when the client has them, as
   `${CLAUDE_PLUGIN_ROOT}/references/research-connectors.md` says; without them the web does the
@@ -73,4 +80,5 @@ Display: inline — one Yellowtail widget in the chat, cards under it when run b
 - After `intake`: `/signals backfill` for a firm whose older deals were never filed.
 - After `scan`: `/lead-enrichment` or `/signals intake` for partner moves it found; `/schedules
   --status` to see the daily runs.
-- After `backfill`: `/signals backfill --next` for the next ten firms.
+- After `backfill`: `/signals backfill --next` for the next ten firms; `/portfolio --firm <name>`
+  for the firm's older rounds and the co-investor gaps.

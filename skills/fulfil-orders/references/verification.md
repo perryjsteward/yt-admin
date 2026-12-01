@@ -34,6 +34,9 @@ tags: Early-stage VC · Seed, Series A · Climate Tech · Energy › Industrial 
 domain northwind.vc (MX: aspmx.l.google.com) · addresses: ben@northwind.vc (northwind.vc/team),
 mia@northwind.vc (northwind.vc/team), hello@northwind.vc (role, northwind.vc/contact) · pattern {first}@, high
 2. …
+## Rounds (found while researching; filed at upload)
+Kelvin Labs (kelvinlabs.io, GB, Climate Tech › Industrial decarbonisation) · seed · £2.5M ·
+  2026-06-12 · Northwind Climate (lead), Fjordline Capital · https://sifted.eu/…
 ## Signals
 Firm:   on file 4 Sep 2026 "Closed Fund II at £120M" (signal <id>) — reused
 Person: new — 2 Oct 2026, Anna Weiss on LinkedIn: "process heat is the next big electrification

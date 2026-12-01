@@ -50,6 +50,7 @@ Public material only: never anything behind a login, a private message or a payw
 | `search_signals` | `{ companyId, from, status: "all" }`: what is already filed, so nothing is filed twice | yes |
 | `list_tags` | Real tag ids, with sentiment (once per kind) | yes |
 | `file_signal` | `dryRun: true` for every signal, then the real call, which publishes it | yes |
+| `file_funding_round` | The round behind every deal signal, linked to it with `signalId`: dry run, then the real call | yes |
 | `create_research_checks` | One check per firm scanned | yes |
 | Web search and fetch | The scan | yes |
 | **Apify** (connector) | LinkedIn posts of the firm and its partners, X posts, the firm's site when it needs a browser, news search — many firms per actor run (`research-connectors.md` §3) | optional |
@@ -90,15 +91,23 @@ Public material only: never anything behind a login, a private message or a payw
    URL) and **at least one tag**, existing ids with sentiment. A tag that does not exist is never
    created unattended: use the nearest existing tag and list the missing one under **Tags to ask
    for**. Dry-run every signal; drop any that is refused, with the reason in the report.
+   For a **deal** (a fresh cheque, a follow-on), also build its **round** from the same source
+   (`${CLAUDE_PLUGIN_ROOT}/skills/portfolio/SKILL.md` § Steps 4–5): the startup with its existing
+   industry and country tags, the round type, announcement date, size as stated, who led and every
+   co-investor named, and dry-run it with `file_funding_round` (`dryRun: true`, the firm as an
+   investor by its `companyId`).
 8. **Publish.**
    - `--unattended`: `file_signal` with `dryRun: false` for each signal whose dry run passed. It is
-     published at once, into every customer feed whose interests it matches.
-   - By hand: show the cards (house rules §2 and §13), then file the approved ones.
+     published at once, into every customer feed whose interests it matches. Then each deal's round:
+     `file_funding_round` with `dryRun: false` and `signalId` the signal just filed, when its dry
+     run was clean and the startup match is certain. Co-investors in `gaps` go in the report.
+   - By hand: show the cards (house rules §2 and §13), a deal's round on its signal's card, then
+     file the approved ones: the signal, then its round with `signalId`.
 9. **Record** one check per firm scanned with `create_research_checks`: `kind: "signals"`,
    `companyId`, `found` (signals published), `summary` ("Led Heatloop's seed (Sifted); nothing else
    since 2 Oct"), `details` `{ signalIds: [...], sources: ["sifted.eu", "LinkedIn: Maya Chen"],
-   window: "2026-10-02/2026-11-04", apify: [{ actor, runId, items }] }` (`apify` only when it ran
-   for this firm). Every firm in the batch gets one, or it comes back tomorrow.
+   window: "2026-10-02/2026-11-04", roundIds: [...], apify: [{ actor, runId, items }] }` (`apify`
+   only when it ran for this firm). Every firm in the batch gets one, or it comes back tomorrow.
 10. **Report** (below).
 
 ## Rules specific to this skill
@@ -134,6 +143,7 @@ Connected: Apify (10 runs: LinkedIn posts ×5, X posts ×5; 412 posts read)
 2. Northwind Capital · Maya Chen — "Spending the autumn on seed climate hardware" · linkedin · 2026-10-31
 ...
 Nothing new (found 0): 19 firms — Quarry Lane, Saltmarsh Partners, …
+Rounds filed with deal signals: 9 (6 startups added) · co-investors not in Yellowtail: Fjordline Capital
 Skipped as already filed: 3 · Refused by dry run: 1 (Kiln Climate: no tag fits)
 For /lead-enrichment or /signals intake: Priya Raman joined Saltmarsh Partners (LinkedIn, 2026-10-20)
 Tags to ask for: industry · "Grid software" (parent: Energy)
