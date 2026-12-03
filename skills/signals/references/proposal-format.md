@@ -229,7 +229,8 @@ refused — the bundle can't attach a person to a firm they aren't at.
   "hqCountry": "SE", "description": "Seed-stage fund backing Nordic software for the energy transition.",
   "tagIds": ["…"],                                  // investor_type, stage, focus, industry (+ parents), geography,
                                                     // plus the id create_tag returned for an approved new tag
-  "attributes": { "leads_rounds": true, "min_check": "$250K to $1M", "max_check": "$1M to $3M",
+  "attributes": { "lead_frequency": "Often", "min_check": "$250K to $1M", "max_check": "$1M to $3M",
+                  "min_check_usd": 250000, "max_check_usd": 2000000,
                   "notable_investments": "Gridly, Voltframe, Heatloop",
                   "twitter_url": "https://x.com/brightwatervc", "phone": "+46 8 123 456 78",
                   "general_email": "pitch@brightwater.vc" }   // empty fields omitted, not null

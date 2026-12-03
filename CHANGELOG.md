@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 (2 Dec 2026)
+
+- **Investor matching reads more of what research files** (the app's
+  `docs/plans/2026-12-02-investor-matching.md`). Research now fills `lead_frequency` (Always, Often,
+  Sometimes, Never) instead of the retired `leads_rounds`, and exact `min_check_usd` /
+  `max_check_usd` alongside the cheque buckets when a firm states figures: matching leaves out firms
+  whose cheques cannot fit a founder's round, so these are never guessed.
+- `business_model` is tagged **only for a restriction the firm states** (software only, B2B only):
+  a tagged firm is matched only with founders of those models. Two new Product tags, Software with
+  off-the-shelf hardware and Project sales.
+- Geography may use Europe's sub-regions (Nordics, DACH, …) and Global when that is what a source
+  says; matching reads a sub-region as its countries. Sector-agnostic firms are not also tagged with
+  every industry.
+
 ## 0.9.0 (1 Dec 2026)
 
 - Rounds carry their announced `name`, `closedOn`, `investorCount`, a short markdown `description` and every source in `sourceUrls` (the startup's Funding card shows them).

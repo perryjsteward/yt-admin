@@ -59,10 +59,10 @@ is shown.
 | --- | --- | --- |
 | `investor_type` | how the firm describes itself: VC, CVC, angel network, family office, university fund… | many-of. Almost always findable: a corporation's fund is *Corporate VC*; a university's fund is typed by what it does (usually *Early-stage VC*); a state body is *Government* |
 | `stage` | stated stages, or the rounds they say they lead | Pre-seed, Seed, Series A, Series B+. A stated range covers the stages inside it ("seed to Series B" is Seed, Series A, Series B+); "all stages" / "multi-stage" is all four. "Early stage" alone is not a stage: look for the rounds or the cheque size and say which |
-| `focus` | Generalist only if they say so; Climate Tech / Deep Tech if that is the thesis | |
+| `focus` (Thesis) | Sector-agnostic (`generalist`) only if they say they back any sector; Climate / Deep tech if that is the thesis | a Sector-agnostic firm matches every founder's industry: don't also tag it with every industry |
 | `industry` | sectors named on the thesis page | the **most specific** tag the source names, **and its parent** |
-| `geography` | where they say they invest | countries when named; a region tag only when the region is named. A fund that backs one university's or one country's companies invests in that country. "DACH", "Nordics" are not tags: list the countries only if a source lists them |
-| `business_model` | B2B, B2C, marketplace… if the thesis states it | |
+| `geography` | where they say they invest | countries when named; a region tag only when the region is named, and a sub-region tag (Nordics, DACH, Benelux, Baltics, CEE, Southern Europe, UK & Ireland) when that is what the source says: matching reads it as its countries. A fund that backs one university's or one country's companies invests in that country. Global only for "anywhere" / "global" |
+| `business_model` | **only a restriction the firm states**: "software only", "no hardware", "B2B only", "no consumer" | Customer (B2B, B2C, B2G) and Product (Software, Software with off-the-shelf hardware, Hardware, Marketplace, Tech-enabled services, Infrastructure / first-of-a-kind, Project sales). A tagged firm is matched only with founders of those models, so a firm open to anything gets none. "Software or software on standard devices" is Software + Software with off-the-shelf hardware |
 
 Mapping rules, each one a mistake made in a real filing:
 
@@ -109,9 +109,10 @@ These are **buckets**, so map a stated figure to the bucket that contains it.
 | --- | --- | --- |
 | `fund_size` | the latest fund's size, from a close announcement | convert to USD at a rough current rate; if the figure sits within ~10% of a bucket edge, leave it empty and say why |
 | `min_check` / `max_check` | stated cheque range | same conversion rule. A single "typical cheque" fills neither — put it in the description |
-| `leads_rounds` | "we lead", "we take board seats" → true; "we co-invest / follow" → false | silence → empty, never false |
+| `min_check_usd` / `max_check_usd` | a stated cheque range in figures | whole USD at a rough current rate (€1M → 1080000), as well as the buckets. Matching prefers these, and leaves out firms whose cheques cannot fit a founder's round, so never guess them |
+| `lead_frequency` | Always: "we always lead", "lead investor only"; Often: "we typically lead", "we lead most rounds", board seats as a rule; Sometimes: "lead or follow", "we can lead"; Never: "we co-invest / follow only" | silence → empty. Never write `leads_rounds` (retired) |
 | `climate_investments` | count of climate companies in their published portfolio | only if you actually counted the portfolio page; otherwise empty |
-| `software_only` | an explicit "software only" / "no hardware" | silence → empty |
+| `software_only` | an explicit "software only" / "no hardware" | silence → empty. Tag `business_model` Software as well |
 | `parent_company` | CVCs and fund-of-funds arms: the parent | |
 | `notable_investments` | 3–5 portfolio names from their own site | names only, comma-separated |
 

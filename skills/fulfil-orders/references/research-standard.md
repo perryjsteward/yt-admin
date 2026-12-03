@@ -141,7 +141,7 @@ reason. Never put a firm on the List with a check marked "probably".
 | LinkedIn company page | `linkedinUrl` | yes, unless it has none (say where you searched) |
 | Office phone | `attributes.phone` | searched always; filled when published, international format |
 | General email (pitch@, deals@, hello@, info@) | `attributes.general_email` | searched always; filled when published on its site, with the page in the profile note |
-| HQ, description, tags (every applicable kind), cheque buckets, `leads_rounds`, `fund_size`, `notable_investments` | as `research-an-investor.md` in `../../signals/references/` says | what the sources support, nothing more |
+| HQ, description, tags (every applicable kind), cheque buckets (and exact `min_check_usd` / `max_check_usd` when stated), `lead_frequency`, `fund_size`, `notable_investments` | as `research-an-investor.md` in `../../signals/references/` says | what the sources support, nothing more |
 
 **Its people: two or three**, the ones this founder should write to, in this order: the partner
 who leads this sector or stage, a second partner or principal who covers it, then the person
